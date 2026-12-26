@@ -10,6 +10,15 @@ const GROUPS = [['God and his Word', 1, 5], ['Sin and the Saviour', 6, 8], ['The
 const CATG = [['God and his Word', 1, 9], ['God’s decrees and works', 10, 15], ['Sin and its misery', 16, 22], ['Christ the Redeemer', 23, 31], ['The gift of salvation', 32, 39], ['Death, resurrection and judgment', 40, 43], ['The Ten Commandments', 44, 86], ['Our need, and the way of escape', 87, 92], ['The means of grace', 93, 104], ['Prayer', 105, 114]];
 const BOOKS = 'GEN Genesis|EXO Exodus|LEV Leviticus|NUM Numbers|DEU Deuteronomy|JOS Joshua|JDG Judges|RUT Ruth|1SA 1 Samuel|2SA 2 Samuel|1KI 1 Kings|2KI 2 Kings|1CH 1 Chronicles|2CH 2 Chronicles|EZR Ezra|NEH Nehemiah|EST Esther|JOB Job|PSA Psalms|PRO Proverbs|ECC Ecclesiastes|SNG Song of Solomon|ISA Isaiah|JER Jeremiah|LAM Lamentations|EZK Ezekiel|DAN Daniel|HOS Hosea|JOL Joel|AMO Amos|OBA Obadiah|JON Jonah|MIC Micah|NAM Nahum|HAB Habakkuk|ZEP Zephaniah|HAG Haggai|ZEC Zechariah|MAL Malachi|MAT Matthew|MRK Mark|LUK Luke|JHN John|ACT Acts|ROM Romans|1CO 1 Corinthians|2CO 2 Corinthians|GAL Galatians|EPH Ephesians|PHP Philippians|COL Colossians|1TH 1 Thessalonians|2TH 2 Thessalonians|1TI 1 Timothy|2TI 2 Timothy|TIT Titus|PHM Philemon|HEB Hebrews|JAS James|1PE 1 Peter|2PE 2 Peter|1JN 1 John|2JN 2 John|3JN 3 John|JUD Jude|REV Revelation'.split('|').map(s => [s.slice(0, 3), s.slice(4)]);
 const bname = Object.fromEntries(BOOKS);
+// Chapters on which Christians commonly differ: what is at issue, said briefly and without taking the matter further.
+const DIFFER = {
+  3: 'how God’s choice of his people relates to human response', 4: 'how to understand the six days of creation', 7: 'how the covenants of the Bible fit together',
+  8: 'for whom, and in what sense, Christ died (paragraphs 5 and 8)', 9: 'how far the fall has bound the human will', 10: 'how God’s call and our response belong together',
+  17: 'whether a true believer can finally fall away', 18: 'how believers come to assurance of salvation', 19: 'how the law given to Israel applies to Christians today',
+  20: 'how the covenant of works, and the reach of the gospel promise, are to be understood', 22: 'how the Lord’s Day is to be kept, and what may be included in public worship', 23: 'whether Christians should swear oaths at all',
+  24: 'whether Christians may bear arms or go to war', 26: 'how churches should be governed, and whether the Pope is the antichrist of whom Paul wrote (paragraph 4)',
+  28: 'who may administer baptism and the Lord’s Supper', 29: 'who should be baptized, and how', 30: 'how Christ is present in the Lord’s Supper, and who may come to it'
+};
 let conf, cat, verses, fam, corr, byQ, qFor = {}, index = {}, last = null;
 const P = {}; // proof sets, by key: {phrase, refs}
 const plain = p => p.map(s => s[0]).join('');
@@ -73,6 +82,10 @@ const V = {
       <p>Read all 32 chapters of the Second London Baptist Confession. Every proof text opens beside the words it supports, and the Baptist Catechism is there to help you take it to heart.</p>
       <div class="row">${cc ? `<a class="btn main" href="#c${at}">Continue with chapter ${at}</a><a class="btn" href="#chapters">All chapters</a>` : `<a class="btn main" href="#c1">Begin with chapter 1</a><a class="btn" href="#c11">Try chapter 11, Justification</a>`}</div></div>
       <div>${meetingWindow(conf.map(c => c.title), new Set(store.get('read', [])))}<p class="cap" id="cap" aria-live="off">32 panes, 32 chapters. Choose one to look through.</p></div></div></section>
+      <section class="band notice" aria-labelledby="nh"><div class="in"><div><h2 id="nh">Scripture is the authority. The Confession is not.</h2>
+      <p>This Confession is a human document. It has no authority of its own, and it deserves our agreement only so far as it is supported by the teaching of Holy Scripture. Please read it with your Bible open, and test everything by God’s Word.</p>
+      <p>Christians differ on many of the things it teaches. Many of these are secondary matters, and they should not divide brothers and sisters in Christ. <a href="#reading">How to read the Confession</a></p></div>
+      <blockquote>The supreme judge, by which all controversies of religion are to be determined … can be no other but the Holy Scripture delivered by the Spirit …<cite><a href="#c1p10">The Confession, 1.10</a></cite></blockquote></div></section>
       <section class="band try"><div class="in"><h2>Tap a phrase to see where it comes from</h2><p class="lead" style="margin:0 0 26px">Each small red letter marks a phrase with Scripture behind it. This is from chapter 14, Of Saving Faith.</p>
       <div class="read"><div>${paraHTML(c, 2, false)}<a class="btn" href="#c14">Read the whole chapter</a></div><aside class="panel" style="background:var(--card);position:static;max-height:480px" aria-label="Scripture"></aside></div></div></section>
       <section class="band"><div class="in"><h2>The chapters</h2>${contents()}</div></section>
@@ -87,7 +100,7 @@ const V = {
     store.set('at', n);
     main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><span class="skip">Chapter ${n}: </span>${esc(c.title)}</h1><p>${esc(c.sum)}</p><small>This short summary is a modern introduction, not part of the Confession.</small></div></div></section>
       <div class="bar"><div class="in"><label class="row">Chapter <select id="jump">${conf.map(x => `<option value="${x.n}" ${x.n === n ? 'selected' : ''}>${x.n}. ${esc(x.title)}</option>`).join('')}</select></label><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div></div></div>
-      <section class="band"><div class="in read"><div>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
+      <section class="band"><div class="in read"><div><aside class="weigh" aria-label="How to read this chapter"><p>${DIFFER[n] ? `<b>Christians differ here</b> on ${DIFFER[n]}. Weigh the chapter by Scripture, and hold your view with love for those who see it otherwise.` : 'The Confession has authority only as far as Scripture supports it. Weigh each phrase by the passages behind it.'} <a href="#reading">How to read the Confession</a></p></aside>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
       <section class="band after"><div class="in"><div><h2>To ponder and pray over</h2><p class="ask" style="margin-top:14px">${esc(c.ask)}</p><button class="btn ${done.has(n) ? '' : 'main'}" id="done">${done.has(n) ? 'Marked as read. Undo' : 'Mark this chapter as read'}</button></div>
       ${c.words.length ? `<div><h2>Old words in this chapter</h2><dl>${c.words.map(([w, m]) => `<dt>${esc(w)}</dt><dd>${esc(m)}</dd>`).join('')}</dl></div>` : ''}</div></section>
       <nav class="band" aria-label="Chapters"><div class="in pager">${prev ? `<a href="#c${n - 1}">${n - 1}. ${esc(prev.title)}</a>` : ''}${next ? `<a href="#c${n + 1}">${n + 1}. ${esc(next.title)}</a>` : '<a href="#chapters">Back to all chapters</a>'}</div></nav>`;
@@ -98,7 +111,7 @@ const V = {
     return p && $(`#c${n}p${p}`);
   },
   catechism(q) {
-    main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button></div></section>
+    main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button></div></section>
       <section class="band"><div class="in read"><div id="cat">${CATG.map(([g, a, b]) => `<h2 class="sect">${g}</h2>${cat.filter(c => c.n >= a && c.n <= b).map(c => `<article class="qa" id="q${c.n}"><b>${c.n}</b><div><h3>${esc(c.q)}</h3><p class="a">${esc(c.a)}</p>${c.r.length ? `<div class="refs">${c.r.map((r, i) => `<button data-k="Q${c.n}.${i}">${esc(r[0])}</button>`).join('')}</div>` : ''}<div class="refs mute">Confession: ${c.c.map(x => `<a href="#c${x.replace('.', 'p')}" aria-label="Confession ${x}">${x}</a>`).join(' ')}</div></div></article>`).join('')}`).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>`;
     $('#hide').addEventListener('click', e => { const h = $('#cat').classList.toggle('hide'); e.target.setAttribute('aria-pressed', h); e.target.textContent = h ? 'Show all the answers' : 'Hide the answers and test yourself'; $$('.a.show').forEach(x => x.classList.remove('show')); $$('#cat .a').forEach(x => { if (h) { x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Show the answer'); } else { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-label'); } }); });
     if (innerWidth > 980) showProof(byQ[q]?.r.length ? `Q${q}.0` : 'Q1.0');
@@ -107,7 +120,7 @@ const V = {
   families() {
     let i = Math.min(store.get('week', 0), fam.length - 1), open = false;
     main.innerHTML = `<section class="band fam"><div class="in" id="wk"></div></section>
-      <section class="band"><div class="in"><h2>A simple pattern for the week</h2><ol class="steps"><li><b>Ask</b>Read the question and let everyone try to answer.</li><li><b>Learn</b>Say the answer together, a phrase at a time.</li><li><b>Read</b>Open the Bible verse and talk about one word in it.</li><li><b>Pray</b>Thank God for what you have learned.</li></ol></div></section>
+      <section class="band"><div class="in"><h2>A simple pattern for the week</h2><ol class="steps"><li><b>Ask</b>Read the question and let everyone try to answer.</li><li><b>Learn</b>Say the answer together, a phrase at a time.</li><li><b>Read</b>Open the Bible verse and talk about one word in it.</li><li><b>Pray</b>Thank God for what you have learned.</li></ol><p class="lead">Let the Bible have the last word. If children ask why other Christian families believe differently about something, such as baptism, it is a good moment to teach them to love all who belong to Jesus. <a href="#reading">More on this</a></p></div></section>
       <section class="band try"><div class="in"><h2>All 26 weeks</h2><p>Every question and answer here is taken from the Baptist Catechism, word for word as it appears on this site.</p><ol class="weeks" id="weeks"></ol></div></section>`;
     const draw = focus => {
       const [g, n, ref, key] = fam[i], q = byQ[n], known = new Set(store.get('known', []));
@@ -144,18 +157,23 @@ const V = {
     let t; box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(go, 180); });
     $('#find').addEventListener('submit', e => { e.preventDefault(); go(); }); go();
   },
-  about() {
+  about(at) {
     main.innerHTML = `<section class="band"><div class="in prose"><h1 tabindex="-1">About this site</h1>
       <h2>The Confession</h2><p>The Second London Baptist Confession was first published in 1677, when Baptists in England still faced persecution. In 1689, once they had greater liberty, ministers and messengers from more than one hundred baptized churches in England and Wales met in London and commended it, and thirty-seven of them signed it on behalf of the assembly. That is why it is usually called the 1689.</p>
-      <p>A confession does not stand over the Bible. Its own first chapter says that Scripture is the only sufficient, certain and infallible rule of saving knowledge, faith and obedience. The proof texts matter for that reason, and they are why this site puts Scripture beside every chapter.</p>
+      <p>The Confession’s own first chapter says that Scripture is the only sufficient, certain and infallible rule of saving knowledge, faith and obedience. The proof texts matter for that reason, and they are why this site puts Scripture beside every chapter.</p>
+      <h2 id="reading" tabindex="-1">How to read the Confession</h2><p><strong>Under Scripture.</strong> The Confession is not authoritative in itself. It carries weight only by virtue of, and to the extent of, its support from the teaching of Holy Scripture. The Bereans examined the Scriptures every day to see whether even the apostle Paul’s teaching was true (Acts 17:11). The same should be done with every line here, and with the notes on this site.</p>
+      <p><strong>With other Christians.</strong> Believers who love the Lord and honour his Word differ on many aspects of what the Confession teaches. Some of its teaching is at the heart of the Christian faith, such as the Trinity, the person of Christ and salvation by grace. Much of the rest concerns secondary matters. These are worth studying carefully, but they should not be a cause of disunity among brothers and sisters.</p>
+      <p>Where a chapter deals with a matter on which Christians commonly differ, a short note at the top says so. The notes are examples, not a complete list.</p>
+      <p>The Confession itself says that the communion of saints is to be extended to “all those who in every place call upon the name of the Lord Jesus” (<a href="#c27p2">27.2</a>). Paul urges us to walk “with all humility and gentleness, with patience, bearing with one another in love, and with diligence to preserve the unity of the Spirit through the bond of peace” (Ephesians 4:2–3).</p>
       <h2>How the text was prepared</h2><p>The words are those of the original, with old spellings and capitals brought up to date. Nothing has been paraphrased. Two freely licensed transcriptions were compared word by word, and where they differed the site normally follows the one that keeps the original wording. The small red letters stand where the original margin notes stand, moved by a few words at most so that each marks a natural phrase.</p>
-      <p>The chapter summaries, the questions to ponder and the notes on old words are modern additions, labelled as such. They have not yet been reviewed by a pastor or elder.</p>
+      <p>The chapter summaries, the questions to ponder, the notes on where Christians differ and the notes on old words are modern additions, labelled as such. They have not yet been reviewed by a pastor or elder.</p>
       <h2>What is included, and what is left out</h2><p>The site includes only the Confession, the Baptist Catechism and the Bible. The Catechism came from the same churches and teaches believer’s baptism. Each of its questions was compared with the Confession.</p>
       <p>Question 103 is left out. It says that only the baptized may come to the Lord’s Supper. The Confession’s own appendix explains that its authors were not of one mind about communion with those not baptized as believers, and purposely left the matter unmentioned.</p>
       <h2>Bible text</h2><p>Bible passages are from the Berean Standard Bible, a modern English translation placed in the public domain on 30 April 2023. The Confession was written with older English translations in view, so now and then its wording is closer to theirs. Two places where this matters, 1 John 5:7 and Acts 8:37, have a note.</p>
       <h2>Corrected references</h2><p>The transcriptions contain some Bible references that are clearly slips, such as a verse that does not exist. These have been corrected as follows.</p>
       <div class="scroll"><table><thead><tr><th>Place</th><th>As transcribed</th><th>As given here</th></tr></thead><tbody>${corr.map(r => `<tr>${r.map((x, i) => `<td>${i ? esc(x) : `<a href="#${x[0] === 'Q' ? 'q' + x.slice(1) : 'c' + x.replace('.', 'p')}">${esc(x)}</a>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <h2>Sources</h2><ul><li><a href="https://github.com/BaptistSymbolics/1689Confession">Baptist Symbolics, 1689 Confession</a> (CC0)</li><li><a href="https://github.com/lwalen/lbcf">Lars Walen, LBCF texts</a> (CC0)</li><li><a href="https://github.com/BaptistSymbolics/BaptistShorterCatechism">Baptist Symbolics, Baptist Shorter Catechism</a> (CC0)</li><li><a href="https://berean.bible/licensing.htm">Berean Standard Bible</a> (public domain)</li></ul></div></section>`;
+    return at && $('#reading');
   }
 };
 const deco = s => s.toLowerCase().replace(/[’‘]/g, "'");
@@ -188,10 +206,11 @@ function route(first) {
   if ((m = h.match(/^c(\d+)(?:p(\d+))?$/)) && conf[m[1] - 1]) { name = 'chapter'; args = [+m[1], +m[2] || 0]; }
   else if ((m = h.match(/^q(\d+)$/))) { name = 'catechism'; args = [+m[1]]; }
   else if ((m = h.match(/^s-(\w+)$/))) { name = 'scripture'; args = [m[1]]; }
+  else if (h === 'reading') { name = 'about'; args = [1]; }
   else if (h in V && h !== 'chapter') name = h;
   const key = name === 'chapter' ? 'c' + args[0] : name === 'scripture' ? h : name;
   closeSheet(); let el;
-  if (key === shown && (name === 'chapter' || name === 'catechism')) el = args.at(-1) ? $('#' + h) : null;
+  if (key === shown && (name === 'chapter' || name === 'catechism' || name === 'about')) el = args.at(-1) ? $('#' + h) : null;
   else { el = V[name](...args); shown = key; }
   $$('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === (name === 'chapter' ? 'chapters' : name)));
   $('.top nav [aria-current]')?.setAttribute('aria-current', 'page');
