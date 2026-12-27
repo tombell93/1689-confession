@@ -3,6 +3,7 @@
 --bg:light-dark(#fff,#0d1f1a);--ink:light-dark(#15241f,#eaf2ee);--mute:light-dark(#4b5f57,#a9beb5);
 --tint:light-dark(#e6f0ea,#17322a);--line:light-dark(#c4d6cc,#2d4c42);--link:light-dark(#0f5a47,#8fd6bd);
 --red:light-dark(#b0203a,#ff9aa8);--hit:light-dark(#d3eadf,#23503f);--card:light-dark(#fff,#122a23);
+--logo-ink:light-dark(#1c242a,#fff);--logo-accent:light-dark(#9f8e7d,#c4b19c);
 --read:"EB Garamond",Georgia,serif;--head:"IM Fell Great Primer","EB Garamond",Georgia,serif;--ui:"Alegreya Sans","Segoe UI",sans-serif;--fs:20px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -19,12 +20,12 @@ main:focus,h1:focus{outline:0}
 .band{padding:clamp(32px,5vw,68px) max(5vw,18px)}
 .in{max-width:1180px;margin:auto}
 .mute{color:var(--mute)}
-.top{background:var(--wall);color:#fff;display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;justify-content:space-between;padding:6px max(5vw,18px);position:sticky;top:0;z-index:5}
-.top a{color:#fff;text-decoration:none}
-.brand{font:400 23px/1 var(--head);padding:12px 0}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;justify-content:space-between;padding:6px max(5vw,18px);position:sticky;top:0;z-index:5}
+.top a{color:var(--ink);text-decoration:none}
+.brand{padding:10px 0;flex:none}.brand svg{display:block;height:40px;width:auto;aspect-ratio:1772/264}
 .top nav{display:flex;gap:2px 20px;overflow-x:auto;scrollbar-width:none}
 .top nav a{padding:10px 0;border-bottom:3px solid transparent;flex:none}
-.top nav a:hover{border-color:#ffffff66}.top nav a[aria-current]{border-color:#ffb3bd}
+.top nav a:hover{border-color:var(--line)}.top nav a[aria-current]{border-color:var(--red)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:6px;border:1.5px solid var(--link);background:transparent;color:var(--link);text-decoration:none;font-weight:700}
 .btn:hover{background:var(--tint)}
 .btn.main{background:var(--link);color:var(--bg)}.btn.main:hover{filter:brightness(1.12)}
@@ -146,6 +147,7 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 .fv{font:italic 22px/1.4 var(--head);color:#fff}
 .wait{padding:80px 5vw;text-align:center}
 @media(max-width:980px){
+ .brand svg{height:34px}
  .read{display:block}.read>.panel{display:none}
  #sheet:not([hidden]){display:block;position:fixed;inset:auto 0 0;top:auto;max-height:56vh;z-index:8;border-radius:14px 14px 0 0;box-shadow:0 -6px 30px #0005;background:var(--card);border-top:3px solid var(--wall);padding-bottom:28px}
  body.open{padding-bottom:50vh}
@@ -155,7 +157,7 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
  .ways,.steps{grid-template-columns:minmax(0,1fr)}.steps{gap:16px}
  .groups,.weeks{columns:1}.win{max-width:340px}
  .para,.qa{grid-template-columns:30px minmax(0,1fr)}.para>.n{font-size:25px}
- .top{padding-block:4px 0}.brand{padding:9px 0 3px;font-size:21px}.top nav{width:100%;gap:18px}.top nav a{padding:8px 0;font-size:17px}
+ .top{padding-block:4px 0}.brand{padding:8px 0 3px}.top nav{width:100%;gap:18px}.top nav a{padding:8px 0;font-size:17px}
  .chap .in{grid-template-columns:minmax(0,1fr)}html,.para,.qa{scroll-padding-top:104px;scroll-margin-top:104px}
 }
 .x{float:right;width:44px;height:44px;margin:-8px -10px 0 8px;border:0;background:none;font-size:26px;line-height:1}
