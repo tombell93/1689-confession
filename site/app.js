@@ -19,14 +19,14 @@ const DIFFER = {
   24: 'whether Christians may bear arms or go to war', 26: 'how churches should be governed, and whether the Pope is the antichrist of whom Paul wrote (paragraph 4)',
   28: 'who may administer baptism and the Lord’s Supper', 29: 'who should be baptized, and how', 30: 'how Christ is present in the Lord’s Supper, and who may come to it'
 };
-let conf, cat, verses, fam, corr, byQ, qFor = {}, index = {}, last = null;
+let conf, cat, verses, fam, corr, guides, byQ, qFor = {}, index = {}, last = null;
 const P = {}; // proof sets, by key: {phrase, refs}
 const plain = p => p.map(s => s[0]).join('');
 
 async function load() {
   const j = n => fetch('data/' + n).then(r => { if (!r.ok) throw Error(n); return r.json(); });
   let vs;
-  [conf, cat, vs, fam, corr] = await Promise.all(['confession.json', 'catechism.json', 'verses.json', 'families.json', 'corrections.json'].map(j));
+  [conf, cat, vs, fam, corr, guides] = await Promise.all(['confession.json', 'catechism.json', 'verses.json', 'families.json', 'corrections.json', 'guides.json'].map(j));
   verses = new Map(vs.map(v => [v[0], v]));
   byQ = Object.fromEntries(cat.map(c => [c.n, c]));
   const add = (r, where) => { const e = (index[r[1]] ??= {})[r[0]] ??= { r, at: [] }; if (!e.at.includes(where)) e.at.push(where); };
@@ -71,8 +71,15 @@ const paraHTML = (c, i, extra = true) => {
     ? `<span class="ph" role="button" tabindex="0" data-k="${id}.${k}"><sup aria-hidden="true">${String.fromCharCode(97 + l++)}</sup>${esc(s.trimEnd())}</span>${/\s$/.test(s) ? ' ' : ''}` : esc(s)).join('');
   return `<article class="para" id="c${c.n}p${i + 1}"><a class="n" href="#c${c.n}p${i + 1}" aria-label="Chapter ${c.n}, paragraph ${i + 1}">${i + 1}</a><div><p class="t">${t}</p>${extra ? `<div class="tools"><button data-copy="${id}">Copy this paragraph</button></div>${qs.length ? `<div class="qs"><h4>From the Baptist Catechism</h4>${qs.slice(0, 3).map(q => `<details><summary>${esc(q.q)}</summary><p>${esc(q.a)} <a href="#q${q.n}">Question ${q.n}</a></p></details>`).join('')}${qs.length > 3 ? `<a class="lnk" style="display:inline-block" href="#q${qs[3].n}">${qs.length - 3} more in the Catechism</a>` : ''}</div>` : ''}` : ''}</div></article>`;
 };
-const contents = () => { const d = new Set(store.get('read', [])); return `<div class="groups">${GROUPS.map(([g, a, b]) => `<section><h3>${g}</h3><ol>${conf.slice(a - 1, b).map(c => `<li><a href="#c${c.n}"><b>${c.n}</b><span>${esc(c.title)}</span>${d.has(c.n) ? '<span class="tick">Read</span>' : ''}</a></li>`).join('')}</ol></section>`).join('')}</div>`; };
+const contents = (at = 'c') => { const d = new Set(store.get('read', [])); return `<div class="groups">${GROUPS.map(([g, a, b]) => `<section><h3>${g}</h3><ol>${conf.slice(a - 1, b).map(c => `<li><a href="#${at}${c.n}"><b>${c.n}</b><span>${esc(c.title)}</span>${at === 'c' && d.has(c.n) ? '<span class="tick">Read</span>' : ''}</a></li>`).join('')}</ol></section>`).join('')}</div>`; };
 const where = x => x[0] === 'Q' ? `<a href="#q${x.slice(1)}">Catechism, question ${x.slice(1)}</a>` : (([c, p]) => `<a href="#c${c}p${p}">${esc(conf[c - 1].title)}, ${c}.${p}</a>`)(x.split('.'));
+
+// The three ways of using a chapter guide: name, who it is for, and how to use it.
+const WITH = {
+  group: ['Small group', 'For a home group or Bible study', ['Ask everyone to read the chapter beforehand, or read it aloud together.', 'Have someone read the passage aloud from the Bible. Leave a moment of quiet.', 'Take the questions slowly. One good conversation is better than finishing all three.', 'Pray for one another before you go.']],
+  one: ['One to one', 'For two people meeting to grow together', ['Each read the chapter before you meet.', 'Read the passage aloud, taking turns.', 'Answer the questions yourself too. Listen more than you teach.', 'Pray for each other, and ask about it when you next meet.']],
+  family: ['Family', 'For family worship at home', ['Keep it short and unhurried.', 'Read the passage aloud. Let a child read if they would like to.', 'Ask one question or all three. Small children can answer in their own way.', 'Pray together, and sing if you can.']]
+};
 
 /* ---- Views ---- */
 const V = {
@@ -89,7 +96,7 @@ const V = {
       <section class="band try"><div class="in"><h2>Tap a phrase to see where it comes from</h2><p class="lead" style="margin:0 0 26px">Each small red letter marks a phrase with Scripture behind it. This is from chapter 14, Of Saving Faith.</p>
       <div class="read"><div>${paraHTML(c, 2, false)}<a class="btn" href="#c14">Read the whole chapter</a></div><aside class="panel" style="background:var(--card);position:static;max-height:480px" aria-label="Scripture"></aside></div></div></section>
       <section class="band"><div class="in"><h2>The chapters</h2>${contents()}</div></section>
-      <section class="band green"><div class="in ways"><div><h3><a href="#catechism">Learn it by heart</a></h3><p>The Baptist Catechism teaches the same faith in short questions and answers. Hide the answers and test yourself.</p></div><div><h3><a href="#families">Teach it at home</a></h3><p>Twenty-six simple questions, one for each week of half a year, each with a verse to learn together.</p></div><div><h3><a href="#scripture">Start from the Bible</a></h3><p>Choose a book of the Bible and see every place where the Confession and Catechism rest on it.</p></div><div><h3><a href="#print">Put the screen away</a></h3><p>Print a chapter, a set of catechism cards or a family sheet, and gather round an open Bible.</p></div></div></section>`;
+      <section class="band green"><div class="in ways"><div><h3><a href="#catechism">Learn it by heart</a></h3><p>The Baptist Catechism teaches the same faith in short questions and answers. Hide the answers and test yourself.</p></div><div><h3><a href="#families">Teach it at home</a></h3><p>Twenty-six simple questions, one for each week of half a year, each with a verse to learn together.</p></div><div><h3><a href="#together">Read it together</a></h3><p>A guide to every chapter for small groups, one to one and families: a passage, three questions and a prayer.</p></div><div><h3><a href="#scripture">Start from the Bible</a></h3><p>Choose a book of the Bible and see every place where the Confession and Catechism rest on it.</p></div><div><h3><a href="#print">Put the screen away</a></h3><p>Print a chapter, a set of catechism cards or a family sheet, and gather round an open Bible.</p></div></div></section>`;
     const cap = $('#cap'), base = cap.textContent, on = e => { const a = e.target.closest('[data-t]'); cap.textContent = a ? `${a.dataset.t}. ${conf[a.dataset.t - 1].title}` : base; };
     $('.win').addEventListener('pointerover', on); $('.win').addEventListener('focusin', on); $('.win').addEventListener('pointerleave', () => cap.textContent = base);
     if (innerWidth > 980) showProof('14.3.' + c.paras[2].findIndex(s => s[1].length));
@@ -101,7 +108,7 @@ const V = {
     main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><span class="skip">Chapter ${n}: </span>${esc(c.title)}</h1><p>${esc(c.sum)}</p><small>This short summary is a modern introduction, not part of the Confession.</small></div></div></section>
       <div class="bar"><div class="in"><label class="row">Chapter <select id="jump">${conf.map(x => `<option value="${x.n}" ${x.n === n ? 'selected' : ''}>${x.n}. ${esc(x.title)}</option>`).join('')}</select></label><a class="btn" style="margin-left:auto" href="#print-chapter-${n}">Print</a><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div></div></div>
       <section class="band"><div class="in read"><div><aside class="weigh" aria-label="How to read this chapter"><p>${DIFFER[n] ? `<b>Christians differ here</b> on ${DIFFER[n]}. Weigh the chapter by Scripture, and hold your view with love for those who see it otherwise.` : 'The Confession has authority only as far as Scripture supports it. Weigh each phrase by the passages behind it.'} <a href="#reading">How to read the Confession</a></p></aside>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
-      <section class="band after"><div class="in"><div><h2>To ponder and pray over</h2><p class="ask" style="margin-top:14px">${esc(c.ask)}</p><button class="btn ${done.has(n) ? '' : 'main'}" id="done">${done.has(n) ? 'Marked as read. Undo' : 'Mark this chapter as read'}</button></div>
+      <section class="band after"><div class="in"><div><h2>To ponder and pray over</h2><p class="ask" style="margin-top:14px">${esc(c.ask)}</p><button class="btn ${done.has(n) ? '' : 'main'}" id="done">${done.has(n) ? 'Marked as read. Undo' : 'Mark this chapter as read'}</button><h2 style="margin-top:34px">Read it together</h2><p style="margin:10px 0 14px">A passage, three questions and a prayer for this chapter, for a small group, one to one, or a family.</p><a class="btn" href="#g${n}">Open the guide</a></div>
       ${c.words.length ? `<div><h2>Old words in this chapter</h2><dl>${c.words.map(([w, m]) => `<dt>${esc(w)}</dt><dd>${esc(m)}</dd>`).join('')}</dl></div>` : ''}</div></section>
       <nav class="band" aria-label="Chapters"><div class="in pager">${prev ? `<a href="#c${n - 1}">${n - 1}. ${esc(prev.title)}</a>` : ''}${next ? `<a href="#c${n + 1}">${n + 1}. ${esc(next.title)}</a>` : '<a href="#chapters">Back to all chapters</a>'}</div></nav>`;
     $('#jump').addEventListener('change', e => location.hash = 'c' + e.target.value);
@@ -109,6 +116,42 @@ const V = {
     const i = Math.max(0, (p || 1) - 1), k = c.paras[i]?.findIndex(s => s[1].length);
     if (innerWidth > 980 && k >= 0) showProof(`${n}.${i + 1}.${k}`);
     return p && $(`#c${n}p${p}`);
+  },
+  together() {
+    main.innerHTML = `<section class="band"><div class="in"><h1 tabindex="-1">Read it together</h1><p class="lead">A short guide to every chapter, for small groups, for two people meeting one to one, and for families at home. Each has a Bible passage to read, three questions and a prayer.</p><p class="lead">Choose a chapter, print its guide if you like, and then put the screen away and open your Bibles.</p>${contents('g')}</div></section>`;
+  },
+  guide(n) {
+    const c = conf[n - 1], g = guides[n - 1], prev = conf[n - 2], next = conf[n];
+    main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><small>Guide to chapter ${n}</small> ${esc(c.title)}</h1><p>${esc(c.sum)}</p><p class="more"><a href="#c${n}">Read chapter ${n}</a> <a href="#together">All guides</a></p></div></div></section>
+      <div class="bar"><div class="in"><div class="row with" role="group" aria-label="Who is this guide for?">${Object.entries(WITH).map(([k, [t]]) => `<button data-with="${k}">${t}</button>`).join('')}</div><button class="btn" id="printguide">Print this guide</button></div></div>
+      <section class="band"><div class="in guide" id="guide"></div></section>
+      <nav class="band" aria-label="Guides"><div class="in pager">${prev ? `<a href="#g${n - 1}">${n - 1}. ${esc(prev.title)}</a>` : ''}${next ? `<a href="#g${n + 1}">${n + 1}. ${esc(next.title)}</a>` : '<a href="#together">Back to all guides</a>'}</div></nav>`;
+    const link = s => esc(s).replace(/([Pp]aragraph) (\d+)/g, (m, w, p) => `<a href="#c${n}p${p}">${w} ${p}</a>`);
+    const draw = () => {
+      let k = store.get('with', 'group'); if (!(k in WITH)) k = 'group';
+      const fam = k === 'family', [ref, b, ch, vs] = fam ? g.f : g.p, notes = vs.concat(vs.map(v => v + 1)).filter((v, i, l) => l.indexOf(v) === i).map(v => [v, verses.get(`${b} ${ch}:${v}`)?.[2]]).filter(x => x[1]);
+      const qs = fam ? g.family.map(q => ['', q]) : [['From the passage', g.look], ['From the Confession', g.think], [k === 'one' ? 'For the two of you' : 'For the group', g[k]]];
+      $$('[data-with]').forEach(x => x.setAttribute('aria-pressed', x.dataset.with === k));
+      $('#guide').innerHTML = `<div><p class="for">${WITH[k][1]}</p>
+        <h2>Read</h2><p class="ref">${esc(ref)}</p><details class="pass"><summary>Show the passage here</summary><p data-pass>Opening the passage…</p></details>
+        <h2>Talk</h2><ol class="talk">${qs.map(([l, q]) => `<li>${l ? `<small>${l}</small>` : ''}<p>${link(q)}</p></li>`).join('')}</ol>
+        <h2>Pray</h2><p class="prayer">${esc(fam ? g.fpray : g.pray)}</p></div>
+        <aside><h3>How to use this guide</h3><ol>${WITH[k][2].map(s => `<li>${s}</li>`).join('')}</ol>${g.care ? `<h3>If you are leading</h3><p>${esc(g.care)}</p>` : ''}
+        <h3>Hold it under Scripture</h3><p>${DIFFER[n] ? `Christians differ on ${DIFFER[n]}. Let Scripture decide, and love those who see it otherwise.` : 'The Confession has authority only as far as Scripture supports it. Let the Bible have the last word.'} <a href="#reading">How to read the Confession</a></p>
+        <p class="made">These questions and prayers are a modern addition, not part of the Confession. They were drafted with AI and have been reviewed by a human, but may still contain errors, mistakes or poor wording in places.</p></aside>`;
+      const d = $('.pass'); d.addEventListener('toggle', async () => {
+        const t = $('[data-pass]', d); if (!d.open || d.dataset.done) return;
+        try {
+          const r = await fetch(`data/bible/${b}.json`); if (!r.ok) throw 0;
+          const text = new Map((await r.json()).find(x => x[0] === ch)[1]);
+          t.innerHTML = vs.map((v, i) => `${i && v > vs[i - 1] + 1 && !notes.length ? '… ' : ''}<sup>${v}</sup>${esc(text.get(v))}`).join(' ') + notes.map(([v, x]) => `<span class="note">Verse ${v}: ${esc(x)}</span>`).join('');
+          d.dataset.done = 1;
+        } catch { t.textContent = 'The passage could not be opened. Please check your connection, or read it in your own Bible.'; }
+      });
+    };
+    $('.with').addEventListener('click', e => { const x = e.target.closest('[data-with]'); if (x) { store.set('with', x.dataset.with); draw(); } });
+    $('#printguide').addEventListener('click', () => print());
+    draw();
   },
   catechism(q) {
     main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button> <a class="btn" href="#print-cards">Print as cards</a></div></section>
@@ -120,7 +163,7 @@ const V = {
   families() {
     let i = Math.min(store.get('week', 0), fam.length - 1), open = false;
     main.innerHTML = `<section class="band fam"><div class="in" id="wk"></div></section>
-      <section class="band"><div class="in"><h2>A simple pattern for the week</h2><ol class="steps"><li><b>Ask</b>Read the question and let everyone try to answer.</li><li><b>Learn</b>Say the answer together, a phrase at a time.</li><li><b>Read</b>Open the Bible verse and talk about one word in it.</li><li><b>Pray</b>Thank God for what you have learned.</li></ol><p class="lead">Let the Bible have the last word. If children ask why other Christian families believe differently about something, such as baptism, it is a good moment to teach them to love all who belong to Jesus. <a href="#reading">More on this</a></p></div></section>
+      <section class="band"><div class="in"><h2>A simple pattern for the week</h2><ol class="steps"><li><b>Ask</b>Read the question and let everyone try to answer.</li><li><b>Learn</b>Say the answer together, a phrase at a time.</li><li><b>Read</b>Open the Bible verse and talk about one word in it.</li><li><b>Pray</b>Thank God for what you have learned.</li></ol><p class="lead">Let the Bible have the last word. If children ask why other Christian families believe differently about something, such as baptism, it is a good moment to teach them to love all who belong to Jesus. <a href="#reading">More on this</a></p><p class="lead">When the children are ready for more, there is a <a href="#together">family guide to each chapter of the Confession</a>.</p></div></section>
       <section class="band try"><div class="in"><h2>All 26 weeks</h2><p>Every question and answer here is taken from the Baptist Catechism, word for word as it appears on this site.</p><ol class="weeks" id="weeks"></ol></div></section>`;
     const draw = focus => {
       const [g, n, ref, key] = fam[i], q = byQ[n], known = new Set(store.get('known', []));
@@ -168,6 +211,7 @@ const V = {
       <p>The Confession itself says that the communion of saints is to be extended to “all those who in every place call upon the name of the Lord Jesus” (<a href="#c27p2">27.2</a>). Paul urges us to walk “with all humility and gentleness, with patience, bearing with one another in love, and with diligence to preserve the unity of the Spirit through the bond of peace” (Ephesians 4:2–3).</p>
       <h2>How the text was prepared</h2><p>The words are those of the original, with old spellings and capitals brought up to date. Nothing has been paraphrased. Two freely licensed transcriptions were compared word by word, and where they differed the site normally follows the one that keeps the original wording. The small red letters stand where the original margin notes stand, moved by a few words at most so that each marks a natural phrase.</p>
       <p>The chapter summaries, the questions to ponder, the notes on where Christians differ and the notes on old words are modern additions, labelled as such. They have not yet been reviewed by a pastor or elder.</p>
+      <p>The <a href="#together">guides for reading together</a> are also a modern addition. They were drafted with AI and have been reviewed by a human, but may still contain errors, mistakes or poor wording in places.</p>
       <h2>What is included, and what is left out</h2><p>The site includes only the Confession, the Baptist Catechism and the Bible. The Catechism came from the same churches and teaches believer’s baptism. Each of its questions was compared with the Confession.</p>
       <p>Question 103 is left out. It says that only the baptized may come to the Lord’s Supper. The Confession’s own appendix explains that its authors were not of one mind about communion with those not baptized as believers, and purposely left the matter unmentioned.</p>
       <h2>Bible text</h2><p>Bible passages are from the Berean Standard Bible, a modern English translation placed in the public domain on 30 April 2023. The Confession was written with older English translations in view, so now and then its wording is closer to theirs. Two places where this matters, 1 John 5:7 and Acts 8:37, have a note.</p>
@@ -206,18 +250,19 @@ function route(first) {
   const h = location.hash.slice(1); let m, name = 'home', args = [];
   if (h === 'main') return;
   if ((m = h.match(/^c(\d+)(?:p(\d+))?$/)) && conf[m[1] - 1]) { name = 'chapter'; args = [+m[1], +m[2] || 0]; }
+  else if ((m = h.match(/^g(\d+)$/)) && conf[m[1] - 1]) { name = 'guide'; args = [+m[1]]; }
   else if ((m = h.match(/^q(\d+)$/))) { name = 'catechism'; args = [+m[1]]; }
   else if ((m = h.match(/^s-(\w+)$/))) { name = 'scripture'; args = [m[1]]; }
   else if ((m = h.match(/^print(?:-([a-z]+))?(?:-(\w+))?$/))) { name = 'print'; args = [m[1], m[2]]; }
   else if (h === 'reading') { name = 'about'; args = [1]; }
-  else if (h in V && h !== 'chapter') name = h;
-  const key = name === 'chapter' ? 'c' + args[0] : name === 'scripture' ? h : name;
+  else if (h in V && h !== 'chapter' && h !== 'guide') name = h;
+  const key = name === 'chapter' ? 'c' + args[0] : name === 'scripture' || name === 'guide' ? h : name;
   closeSheet(); let el;
   if (key === shown && (name === 'chapter' || name === 'catechism' || name === 'about')) el = args.at(-1) ? $('#' + h) : null;
   else { el = V[name](...args); shown = key; }
-  $$('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === (name === 'chapter' ? 'chapters' : name)));
+  $$('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === (/^(chapter|guide|together)$/.test(name) ? 'chapters' : name)));
   $('.top nav [aria-current]')?.setAttribute('aria-current', 'page');
-  if (name !== 'print') document.title = name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : `${$('h1', main).textContent}, The 1689 Confession`;
+  if (name !== 'print') document.title = name === 'guide' ? `Guide to chapter ${args[0]}, ${conf[args[0] - 1].title}` : name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : `${$('h1', main).textContent}, The 1689 Confession`;
   if (el) { el.scrollIntoView(); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 2500); }
   else { scrollTo(0, 0); if (!first) $('h1', main)?.focus({ preventScroll: true }); }
 }

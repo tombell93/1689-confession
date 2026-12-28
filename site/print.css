@@ -68,3 +68,14 @@
 }
 /* A narrow paper width must not trigger the phone layout of a sheet. */
 @media print and (max-width:760px){.family ol{grid-template-columns:repeat(4,minmax(0,1fr))}.family h2{font-size:30pt}.family{min-height:246mm;padding:0}.chapter{padding:0}.list li{gap:4mm}}
+
+/* A chapter guide on paper: the shared rules above hide the rest of the page. */
+@media print{
+ .guide,.guide a,.guide h2,.guide small,.guide .for,.guide .made{color:#15241f!important}.guide a{text-decoration:none}
+ body:has(.guide) :is(.more,.pass:not([open]),.pass summary){display:none}
+ body:has(.guide) .chap{border-bottom:.25mm solid #8fa399;margin-bottom:4mm;padding-bottom:4mm}body:has(.guide) .chap .in{grid-template-columns:auto minmax(0,1fr)}
+ body:has(.guide) .chap .no{font-size:44pt;padding:0}body:has(.guide) .chap h1{font-size:24pt}body:has(.guide) .chap h1 small{font-size:11pt;color:#b0203a;margin:0 0 1mm}body:has(.guide) .chap p{font-size:11pt;margin-top:2mm}
+ .guide{display:block}.guide h2{font-size:17pt;margin:4mm 0 1.5mm}.guide .for{font-size:11pt}.guide .ref{font-size:15pt;margin:0}
+ .guide .pass p{font-size:12pt;line-height:1.45}.talk p,.prayer{font-size:12.5pt;line-height:1.35}.talk li{padding-bottom:3mm;break-inside:avoid}.talk small{font-size:10pt}
+ .guide aside{background:none;border-top:.25mm solid #8fa399;border-radius:0;padding:3mm 0 0;margin-top:4mm;font-size:9.5pt;line-height:1.35;break-inside:avoid}.guide aside h3{font-size:12pt;margin-top:2.5mm}.guide .made{font-size:8.5pt;margin-top:3mm!important}
+}

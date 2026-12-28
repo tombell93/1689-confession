@@ -54,7 +54,7 @@ main:focus,h1:focus{outline:0}
 .groups li a{display:grid;grid-template-columns:2.1em 1fr auto;padding:7px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font:19px/1.3 var(--read)}
 .groups li a:hover{background:var(--tint)}.groups b{font-weight:400;color:var(--mute)}
 .tick{color:var(--link);font:15px var(--ui)}
-.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,44px)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
 .ways h3{margin-bottom:8px;font-size:27px}
 .green{background:var(--wall);color:#fff}.green a{color:#fff}.green p{color:var(--onwall2)}
 
@@ -167,3 +167,22 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 .fam a{color:#fff}
 @media(max-width:430px){.top nav{gap:0;justify-content:space-between}.top nav a[data-v=about]{display:none}}
 @media(max-width:760px){.chap .no{padding-bottom:14px}}
+
+/* guides for reading together */
+.chap a{color:#fff}
+.chap h1 small{font:500 19px/1.2 var(--ui);color:#9fd0be;margin:0 0 8px}.more a{margin-right:22px}
+.with{gap:0}.with button{min-height:46px;padding:8px 18px;border:1.5px solid var(--link);background:none;color:var(--link);font-weight:700;margin-left:-1.5px}
+.with button:first-child{border-radius:6px 0 0 6px;margin-left:0}.with button:last-child{border-radius:0 6px 6px 0}
+.with button:hover{background:var(--tint)}.with [aria-pressed=true]{background:var(--link)!important;color:var(--bg)}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(28px,5vw,76px);align-items:start}
+.guide h2{color:var(--red);margin:38px 0 10px}.guide .for{color:var(--mute);margin:0}.guide .for+h2{margin-top:14px}
+.guide .ref{font:clamp(26px,3vw,32px)/1.2 var(--read);margin:0 0 12px}
+.guide .pass{max-width:42em}.guide .pass sup{color:var(--mute);font:600 12px/0 var(--ui);padding-right:3px}.guide .pass p{font-size:20px;line-height:1.6;padding-left:0}.guide .pass .note{display:block}
+.talk{list-style:none;counter-reset:t;margin:0;padding:0;max-width:42em}
+.talk li{counter-increment:t;position:relative;padding:0 0 22px 44px}.talk li::before{content:counter(t);position:absolute;left:0;top:0;font:400 30px/1.1 var(--head);color:var(--red)}
+.talk small{display:block;font-size:16px;color:var(--mute);margin-bottom:2px}.talk p{font:22px/1.45 var(--read);margin:0}
+.prayer{font:22px/1.45 var(--read);max-width:39em}
+.guide aside{background:var(--tint);border-radius:8px;padding:22px 24px}.guide aside h3{margin:24px 0 6px}.guide aside h3:first-child{margin-top:0}
+.guide aside ol{margin:0;padding-left:20px}.guide aside li{padding:3px 0}.guide aside p{margin:0}.guide .made{margin-top:22px!important;font-size:16px;color:var(--mute)}
+@media(max-width:980px){.guide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:430px){.with{width:100%}.with button{flex:1;padding-inline:6px}}
