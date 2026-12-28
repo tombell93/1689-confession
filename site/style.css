@@ -54,7 +54,7 @@ main:focus,h1:focus{outline:0}
 .groups li a{display:grid;grid-template-columns:2.1em 1fr auto;padding:7px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font:19px/1.3 var(--read)}
 .groups li a:hover{background:var(--tint)}.groups b{font-weight:400;color:var(--mute)}
 .tick{color:var(--link);font:15px var(--ui)}
-.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,44px)}
 .ways h3{margin-bottom:8px;font-size:27px}
 .green{background:var(--wall);color:#fff}.green a{color:#fff}.green p{color:var(--onwall2)}
 
@@ -147,6 +147,7 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 .fv{font:italic 22px/1.4 var(--head);color:#fff}
 .wait{padding:80px 5vw;text-align:center}
 @media(max-width:980px){
+ .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
  .brand svg{height:34px}
  .read{display:block}.read>.panel{display:none}
  #sheet:not([hidden]){display:block;position:fixed;inset:auto 0 0;top:auto;max-height:56vh;z-index:8;border-radius:14px 14px 0 0;box-shadow:0 -6px 30px #0005;background:var(--card);border-top:3px solid var(--wall);padding-bottom:28px}

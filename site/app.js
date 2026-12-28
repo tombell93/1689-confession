@@ -89,7 +89,7 @@ const V = {
       <section class="band try"><div class="in"><h2>Tap a phrase to see where it comes from</h2><p class="lead" style="margin:0 0 26px">Each small red letter marks a phrase with Scripture behind it. This is from chapter 14, Of Saving Faith.</p>
       <div class="read"><div>${paraHTML(c, 2, false)}<a class="btn" href="#c14">Read the whole chapter</a></div><aside class="panel" style="background:var(--card);position:static;max-height:480px" aria-label="Scripture"></aside></div></div></section>
       <section class="band"><div class="in"><h2>The chapters</h2>${contents()}</div></section>
-      <section class="band green"><div class="in ways"><div><h3><a href="#catechism">Learn it by heart</a></h3><p>The Baptist Catechism teaches the same faith in short questions and answers. Hide the answers and test yourself.</p></div><div><h3><a href="#families">Teach it at home</a></h3><p>Twenty-six simple questions, one for each week of half a year, each with a verse to learn together.</p></div><div><h3><a href="#scripture">Start from the Bible</a></h3><p>Choose a book of the Bible and see every place where the Confession and Catechism rest on it.</p></div></div></section>`;
+      <section class="band green"><div class="in ways"><div><h3><a href="#catechism">Learn it by heart</a></h3><p>The Baptist Catechism teaches the same faith in short questions and answers. Hide the answers and test yourself.</p></div><div><h3><a href="#families">Teach it at home</a></h3><p>Twenty-six simple questions, one for each week of half a year, each with a verse to learn together.</p></div><div><h3><a href="#scripture">Start from the Bible</a></h3><p>Choose a book of the Bible and see every place where the Confession and Catechism rest on it.</p></div><div><h3><a href="#print">Put the screen away</a></h3><p>Print a chapter, a set of catechism cards or a family sheet, and gather round an open Bible.</p></div></div></section>`;
     const cap = $('#cap'), base = cap.textContent, on = e => { const a = e.target.closest('[data-t]'); cap.textContent = a ? `${a.dataset.t}. ${conf[a.dataset.t - 1].title}` : base; };
     $('.win').addEventListener('pointerover', on); $('.win').addEventListener('focusin', on); $('.win').addEventListener('pointerleave', () => cap.textContent = base);
     if (innerWidth > 980) showProof('14.3.' + c.paras[2].findIndex(s => s[1].length));
@@ -99,7 +99,7 @@ const V = {
     const c = conf[n - 1], prev = conf[n - 2], next = conf[n], done = new Set(store.get('read', []));
     store.set('at', n);
     main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><span class="skip">Chapter ${n}: </span>${esc(c.title)}</h1><p>${esc(c.sum)}</p><small>This short summary is a modern introduction, not part of the Confession.</small></div></div></section>
-      <div class="bar"><div class="in"><label class="row">Chapter <select id="jump">${conf.map(x => `<option value="${x.n}" ${x.n === n ? 'selected' : ''}>${x.n}. ${esc(x.title)}</option>`).join('')}</select></label><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div></div></div>
+      <div class="bar"><div class="in"><label class="row">Chapter <select id="jump">${conf.map(x => `<option value="${x.n}" ${x.n === n ? 'selected' : ''}>${x.n}. ${esc(x.title)}</option>`).join('')}</select></label><a class="btn" style="margin-left:auto" href="#print-chapter-${n}">Print</a><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div></div></div>
       <section class="band"><div class="in read"><div><aside class="weigh" aria-label="How to read this chapter"><p>${DIFFER[n] ? `<b>Christians differ here</b> on ${DIFFER[n]}. Weigh the chapter by Scripture, and hold your view with love for those who see it otherwise.` : 'The Confession has authority only as far as Scripture supports it. Weigh each phrase by the passages behind it.'} <a href="#reading">How to read the Confession</a></p></aside>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
       <section class="band after"><div class="in"><div><h2>To ponder and pray over</h2><p class="ask" style="margin-top:14px">${esc(c.ask)}</p><button class="btn ${done.has(n) ? '' : 'main'}" id="done">${done.has(n) ? 'Marked as read. Undo' : 'Mark this chapter as read'}</button></div>
       ${c.words.length ? `<div><h2>Old words in this chapter</h2><dl>${c.words.map(([w, m]) => `<dt>${esc(w)}</dt><dd>${esc(m)}</dd>`).join('')}</dl></div>` : ''}</div></section>
@@ -111,7 +111,7 @@ const V = {
     return p && $(`#c${n}p${p}`);
   },
   catechism(q) {
-    main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button></div></section>
+    main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button> <a class="btn" href="#print-cards">Print as cards</a></div></section>
       <section class="band"><div class="in read"><div id="cat">${CATG.map(([g, a, b]) => `<h2 class="sect">${g}</h2>${cat.filter(c => c.n >= a && c.n <= b).map(c => `<article class="qa" id="q${c.n}"><b>${c.n}</b><div><h3>${esc(c.q)}</h3><p class="a">${esc(c.a)}</p>${c.r.length ? `<div class="refs">${c.r.map((r, i) => `<button data-k="Q${c.n}.${i}">${esc(r[0])}</button>`).join('')}</div>` : ''}<div class="refs mute">Confession: ${c.c.map(x => `<a href="#c${x.replace('.', 'p')}" aria-label="Confession ${x}">${x}</a>`).join(' ')}</div></div></article>`).join('')}`).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>`;
     $('#hide').addEventListener('click', e => { const h = $('#cat').classList.toggle('hide'); e.target.setAttribute('aria-pressed', h); e.target.textContent = h ? 'Show all the answers' : 'Hide the answers and test yourself'; $$('.a.show').forEach(x => x.classList.remove('show')); $$('#cat .a').forEach(x => { if (h) { x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Show the answer'); } else { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-label'); } }); });
     if (innerWidth > 980) showProof(byQ[q]?.r.length ? `Q${q}.0` : 'Q1.0');
@@ -126,7 +126,7 @@ const V = {
       const [g, n, ref, key] = fam[i], q = byQ[n], known = new Set(store.get('known', []));
       $('#wk').innerHTML = `<div class="famc"><div><p class="wk">Week ${i + 1} of ${fam.length}: ${esc(g)}</p><h1 tabindex="-1">${esc(q.q)}</h1><div style="margin-top:22px">${open ? `<p class="a">${esc(q.a)}</p>` : '<button class="btn main" data-open>Show the answer</button>'}</div></div>
         <blockquote>${esc(verses.get(key)[1])}<cite>${esc(ref)}</cite></blockquote></div>
-        <div class="row" style="margin-top:32px">${i ? '<button class="btn" data-go="-1">Previous</button>' : ''}${i < fam.length - 1 ? '<button class="btn" data-go="1">Next week</button>' : ''}<button class="btn" data-know>${known.has(n) ? 'We know this one. Undo' : 'We know this one'}</button><a href="#c${q.c[0].replace('.', 'p')}">See it in the Confession</a></div>`;
+        <div class="row" style="margin-top:32px">${i ? '<button class="btn" data-go="-1">Previous</button>' : ''}${i < fam.length - 1 ? '<button class="btn" data-go="1">Next week</button>' : ''}<a class="btn" href="#print-family-${i + 1}">Print this week</a><button class="btn" data-know>${known.has(n) ? 'We know this one. Undo' : 'We know this one'}</button><a href="#c${q.c[0].replace('.', 'p')}">See it in the Confession</a></div>`;
       $('#weeks').innerHTML = fam.map(([, m], x) => `<li><button data-week="${x}" ${x === i ? 'aria-current="true"' : ''}><b>${x + 1}</b><span>${esc(byQ[m].q)}</span>${known.has(m) ? '<span class="tick">Known</span>' : ''}</button></li>`).join('');
       if (focus) $('#wk h1').focus({ preventScroll: true });
     };
@@ -150,6 +150,7 @@ const V = {
       const t = r[3].map(v => verses.get(`${b} ${r[2]}:${v}`)), txt = t.map(v => v?.[1] || '').join(' ').trim(), cut = txt.length > 420 ? txt.slice(0, txt.lastIndexOf(' ', 400)) + '…' : txt;
       return `<div class="cit"><div><h3>${esc(r[0])}</h3><p>${esc(cut)}</p>${t.filter(v => v?.[2]).map(v => `<p class="note">${esc(v[2])}</p>`).join('')}<button class="lnk" data-ctx="${b} ${r[2]} ${r[3].join(',')}" data-solo>Read the chapter</button></div><ul>${at.map(x => `<li>${where(x)}</li>`).join('')}</ul></div>`; }).join('')}</div></div></section>`;
   },
+  print(kind, v) { printView(kind, v); },
   search() {
     main.innerHTML = `<section class="band"><div class="in"><h1 tabindex="-1">Search</h1><p class="lead">Look for a word or phrase, or a Bible passage such as Romans 8 or John 3:16.</p><form class="find" id="find" role="search"><input type="search" id="qbox" aria-label="Search the Confession and Catechism" autocomplete="off"><button class="btn main">Search</button></form><div id="hits" aria-live="polite" style="margin-top:26px"></div></div></section>`;
     const box = $('#qbox'), go = () => { try { sessionStorage.setItem('c1689-q', box.value); } catch { /* storage may be off */ } $('#hits').innerHTML = results(box.value.trim()); };
@@ -207,6 +208,7 @@ function route(first) {
   if ((m = h.match(/^c(\d+)(?:p(\d+))?$/)) && conf[m[1] - 1]) { name = 'chapter'; args = [+m[1], +m[2] || 0]; }
   else if ((m = h.match(/^q(\d+)$/))) { name = 'catechism'; args = [+m[1]]; }
   else if ((m = h.match(/^s-(\w+)$/))) { name = 'scripture'; args = [m[1]]; }
+  else if ((m = h.match(/^print(?:-([a-z]+))?(?:-(\w+))?$/))) { name = 'print'; args = [m[1], m[2]]; }
   else if (h === 'reading') { name = 'about'; args = [1]; }
   else if (h in V && h !== 'chapter') name = h;
   const key = name === 'chapter' ? 'c' + args[0] : name === 'scripture' ? h : name;
@@ -215,7 +217,7 @@ function route(first) {
   else { el = V[name](...args); shown = key; }
   $$('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === (name === 'chapter' ? 'chapters' : name)));
   $('.top nav [aria-current]')?.setAttribute('aria-current', 'page');
-  document.title = name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : `${$('h1', main).textContent}, The 1689 Confession`;
+  if (name !== 'print') document.title = name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : `${$('h1', main).textContent}, The 1689 Confession`;
   if (el) { el.scrollIntoView(); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 2500); }
   else { scrollTo(0, 0); if (!first) $('h1', main)?.focus({ preventScroll: true }); }
 }
