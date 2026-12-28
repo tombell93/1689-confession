@@ -1,0 +1,81 @@
+/* The print page, its paper previews, and how every page of the site prints. */
+.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin:22px 0;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 0;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a:hover{border-color:var(--line)}.tabs a[aria-current]{border-color:var(--red);font-weight:700}
+.printer{padding-bottom:26px}.printer .row{gap:14px 24px}.printer select{width:360px}
+.opt{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.opt input{width:20px;height:20px;accent-color:var(--link)}
+.tip{color:var(--mute);margin:14px 0 0}.tip:empty{display:none}
+.sheets{background:var(--tint)}
+
+.paper{color-scheme:light;background:#fff;color:#15241f;width:100%;max-width:210mm;margin:0 auto 28px;padding:14mm;box-shadow:0 2px 16px #0003;font-family:var(--read)}
+.paper p{margin:0}.paper h2{font-size:25pt}.paper h3{font-size:15pt}
+.paper sup{font:italic 600 .7em/0 var(--read);color:var(--red);padding-right:1px}
+.paper .src{font:8.5pt/1.35 var(--ui);color:#4b5f57;margin-top:6mm}
+
+.chapter{font-size:12pt;line-height:1.45}.chapter.large{font-size:16pt}
+.chapter header>p:first-child,.wkno{font:500 11pt var(--ui);color:var(--red);margin-bottom:1.5mm}
+.chapter .sum{font-style:italic;margin-top:2.5mm}
+.chapter .test{font-family:var(--ui);font-size:.88em;border-block:1px solid #c4d6cc;padding:2.5mm 0;margin:4mm 0 6mm}
+.pp{display:grid;grid-template-columns:8mm minmax(0,1fr);margin-bottom:5mm}.pp>b{font:400 1.35em/1.05 var(--head);color:var(--red)}
+.pt{white-space:pre-line;orphans:3;widows:3}
+.prefs,.pfull{font-size:.8em;line-height:1.4;color:#33473f}.chapter .prefs{margin-top:1.5mm}
+.prefs span{margin-right:.7em}.prefs i,.pfull i{color:var(--red);font-weight:600}
+.pfull{margin-top:2mm}.pfull>div{display:grid;grid-template-columns:5mm minmax(0,1fr);margin-bottom:1.5mm}.pfull p{margin-bottom:.8mm}.pfull b{font-family:var(--ui)}.pfull p i{color:inherit;font-weight:400}
+.pfull sup{color:#4b5f57;font-style:normal}
+.end{margin-top:5mm}.end h3{margin-bottom:1mm}
+
+.cards{width:204mm;max-width:none}
+.grid{display:grid;grid-template-columns:88mm 88mm;grid-auto-rows:60mm;width:176mm;margin:auto}
+.card{border:.25mm dashed #8fa399;margin:0 -.25mm -.25mm 0;padding:4.5mm 5.5mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden}
+.card.none,.back .card{border-color:transparent}
+.fold .card{border-style:solid}.fold .q{border-right:.25mm dotted #8fa399}.fold .a{border-left:0}
+.card small{font:8.5pt/1.25 var(--ui);color:#4b5f57}
+.paper .card h3{font-size:16pt;line-height:1.2}
+.card p{font-size:12.5pt;line-height:1.3;text-wrap:pretty}.card.s p{font-size:11pt;line-height:1.25}.card.xs p{font-size:9.5pt;line-height:1.2}.card.s small,.card.xs small{font-size:7.5pt}
+.paper.cards .src{text-align:center;margin-top:1.5mm;font-size:7.5pt}
+
+.family{display:flex;flex-direction:column;min-height:270mm}
+.family h2{font-size:30pt}.family .fa{font-size:18pt;line-height:1.35;margin-top:4mm}
+.family blockquote{margin:7mm 0;padding:5mm 6mm;border:.4mm solid #0f5a47;border-radius:2mm;font-size:15pt;line-height:1.4}
+.family cite{display:block;font:700 11pt var(--ui);margin-top:1.5mm}
+.family ol{list-style:none;margin:0;padding:0;font:11.5pt/1.4 var(--ui);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5mm}
+.family ol b{display:block;font:400 15pt var(--head);color:var(--red)}
+.draw{flex:1;min-height:42mm;border:.25mm solid #8fa399;border-radius:2mm;margin:7mm 0 5mm;padding:2.5mm 4mm}.draw p,.line p{font:11.5pt var(--ui);color:#4b5f57}
+.line{border-bottom:.25mm solid #8fa399;height:15mm}
+.list .sum{margin-top:2mm;font-size:13pt}.family.list ol{display:block;margin-top:5mm;font:12.5pt/1.25 var(--read)}
+.list li{display:flex;gap:4mm;align-items:center;padding:1.2mm 0;border-bottom:.2mm solid #c4d6cc}.list li::before{content:"";flex:none;width:4mm;height:4mm;border:.3mm solid #15241f}
+.list li span{flex:1}.list small{font:9.5pt var(--ui);color:#4b5f57}
+.family.list .src{margin-top:auto;padding-top:4mm}
+@media(max-width:760px){.chapter,.family{padding:22px 18px;min-height:0}.family ol{grid-template-columns:repeat(2,minmax(0,1fr))}.family h2{font-size:24pt}.printer select{width:100%}.list li{gap:12px}}
+
+@page{margin:14mm}
+@media print{
+ :root{color-scheme:light!important;--fs:12pt!important}
+ html,body{background:#fff}body{font-size:12pt;overflow:visible}
+ .skip,.top,footer,.bar,.tools,.panel,#sheet,.printer,.pager,.after .btn,.btn,.size{display:none!important}
+ .band{padding:0 0 6mm;background:none!important}.in{max-width:none}
+ .read{display:block}.para{margin-bottom:5mm}
+ .chap,.chap p,.chap small,.chap .no,.hero,.hero p,.hero h1,.cap,.green,.green a,.green p,.fam,.fam a,.famc .a,.famc .wk{color:#15241f!important}
+ .weigh,.after{background:none}.weigh{padding:0;margin-bottom:6mm}
+ h1,h2,h3{break-after:avoid}.qa,.cit{break-inside:avoid}
+ .sheets{padding:0}#sheets{zoom:1!important}
+ .paper{max-width:none;margin:0;padding:0;box-shadow:none;break-after:page}.paper:last-child{break-after:auto}
+ .paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .cards{width:176mm;margin:0 auto}
+ .prefs,.end,.pfull p{break-inside:avoid}
+ .family{min-height:246mm}
+ .chapter header,.test{break-after:avoid}
+}
+/* A narrow paper width must not trigger the phone layout of a sheet. */
+@media print and (max-width:760px){.family ol{grid-template-columns:repeat(4,minmax(0,1fr))}.family h2{font-size:30pt}.family{min-height:246mm;padding:0}.chapter{padding:0}.list li{gap:4mm}}
+
+/* A chapter guide on paper: the shared rules above hide the rest of the page. */
+@media print{
+ .guide,.guide a,.guide h2,.guide small,.guide .for,.guide .made{color:#15241f!important}.guide a{text-decoration:none}
+ body:has(.guide) :is(.more,.pass:not([open]),.pass summary){display:none}
+ body:has(.guide) .chap{border-bottom:.25mm solid #8fa399;margin-bottom:4mm;padding-bottom:4mm}body:has(.guide) .chap .in{grid-template-columns:auto minmax(0,1fr)}
+ body:has(.guide) .chap .no{font-size:44pt;padding:0}body:has(.guide) .chap h1{font-size:24pt}body:has(.guide) .chap h1 small{font-size:11pt;color:#b0203a;margin:0 0 1mm}body:has(.guide) .chap p{font-size:11pt;margin-top:2mm}
+ .guide{display:block}.guide h2{font-size:17pt;margin:4mm 0 1.5mm}.guide .for{font-size:11pt}.guide .ref{font-size:15pt;margin:0}
+ .guide .pass p{font-size:12pt;line-height:1.45}.talk p,.prayer{font-size:12.5pt;line-height:1.35}.talk li{padding-bottom:3mm;break-inside:avoid}.talk small{font-size:10pt}
+ .guide aside{background:none;border-top:.25mm solid #8fa399;border-radius:0;padding:3mm 0 0;margin-top:4mm;font-size:9.5pt;line-height:1.35;break-inside:avoid}.guide aside h3{font-size:12pt;margin-top:2.5mm}.guide .made{font-size:8.5pt;margin-top:3mm!important}
+}

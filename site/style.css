@@ -54,7 +54,7 @@ main:focus,h1:focus{outline:0}
 .groups li a{display:grid;grid-template-columns:2.1em 1fr auto;padding:7px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font:19px/1.3 var(--read)}
 .groups li a:hover{background:var(--tint)}.groups b{font-weight:400;color:var(--mute)}
 .tick{color:var(--link);font:15px var(--ui)}
-.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
 .ways h3{margin-bottom:8px;font-size:27px}
 .green{background:var(--wall);color:#fff}.green a{color:#fff}.green p{color:var(--onwall2)}
 
@@ -147,6 +147,7 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 .fv{font:italic 22px/1.4 var(--head);color:#fff}
 .wait{padding:80px 5vw;text-align:center}
 @media(max-width:980px){
+ .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
  .brand svg{height:34px}
  .read{display:block}.read>.panel{display:none}
  #sheet:not([hidden]){display:block;position:fixed;inset:auto 0 0;top:auto;max-height:56vh;z-index:8;border-radius:14px 14px 0 0;box-shadow:0 -6px 30px #0005;background:var(--card);border-top:3px solid var(--wall);padding-bottom:28px}
@@ -169,7 +170,7 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 
 /* guides for reading together */
 .chap a{color:#fff}
-@media(min-width:761px) and (max-width:1100px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chap h1 small{font:500 19px/1.2 var(--ui);color:#9fd0be;margin:0 0 8px}.more a{margin-right:22px}
 .with{gap:0}.with button{min-height:46px;padding:8px 18px;border:1.5px solid var(--link);background:none;color:var(--link);font-weight:700;margin-left:-1.5px}
 .with button:first-child{border-radius:6px 0 0 6px;margin-left:0}.with button:last-child{border-radius:0 6px 6px 0}
 .with button:hover{background:var(--tint)}.with [aria-pressed=true]{background:var(--link)!important;color:var(--bg)}
@@ -185,11 +186,3 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 .guide aside ol{margin:0;padding-left:20px}.guide aside li{padding:3px 0}.guide aside p{margin:0}.guide .made{margin-top:22px!important;font-size:16px;color:var(--mute)}
 @media(max-width:980px){.guide{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.with{width:100%}.with button{flex:1;padding-inline:6px}}
-@media print{
- body:has(.guide) :is(.top,.bar,footer,nav,.skip,.pass:not([open]),.pass summary){display:none!important}
- body:has(.guide){background:#fff;color:#000;font-size:11pt}body:has(.guide) :is(a,h2,small,.talk li::before,p){color:#000!important}
- body:has(.guide) .band{padding:0}body:has(.guide) .chap{background:none;border-bottom:1pt solid #000;padding-bottom:10pt;margin-bottom:12pt}
- body:has(.guide) .chap .no{color:#000;font-size:44pt}.chap h1{color:#000}body:has(.guide) .chap h1{font-size:24pt}body:has(.guide) .chap p{font-size:11pt;margin-top:6pt}body:has(.guide) .chap p:has(a){display:none}
- .guide{display:block}.guide h2{font-size:17pt;margin:12pt 0 4pt}.guide .ref{font-size:15pt}.talk p,.prayer{font-size:13pt}.talk li{padding-bottom:10pt;break-inside:avoid}
- .guide aside{background:none;border-top:1pt solid #000;border-radius:0;padding:10pt 0 0;margin-top:14pt;font-size:10pt;break-inside:avoid}.guide aside h3{font-size:12pt;margin-top:8pt}.guide a{text-decoration:none}.guide .made{font-size:9pt;margin-top:8pt!important}
-}
