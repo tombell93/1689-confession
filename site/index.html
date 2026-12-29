@@ -42,8 +42,18 @@
     <p>The Confession is a human document, to be tested by Scripture. Christians differ on many of its secondary points, and these should not divide us. <a href="#reading">How to read the Confession</a></p>
     <p>The Confession (1677, 1689) and the Baptist Catechism are in the public domain. Bible text is the Berean Standard Bible, which is in the public domain. <a href="#about">About this site, its sources and method</a>. <a href="#print">Print chapters, cards and family sheets</a></p>
     <p>This website is developed and maintained by <a href="https://www.redeemingtechnology.com/">Redeeming Technology</a>. Please send all feedback through <a href="https://www.redeemingtechnology.com/contact">their contact page</a>.</p>
+    <form class="news" id="news" aria-labelledby="news-h">
+      <p id="news-h"><b>Stay in the loop</b> Receive news and updates from Redeeming Technology by email.</p>
+      <div class="ask"><label class="vh" for="news-e">Email address</label><input id="news-e" name="email" type="email" autocomplete="email" placeholder="Email address" required aria-describedby="news-p"><button>Sign up</button></div>
+      <p class="small" id="news-p">See the <a href="https://www.redeemingtechnology.com/privacy">privacy notice</a> for how your details are used.</p>
+      <p class="said" role="status"></p>
+    </form>
   </div>
 </footer>
+<script>
+/* PREVIEW ONLY: not connected to the newsletter yet, so nothing is sent or stored. */
+document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();e.target.querySelector('.said').textContent='This is a preview, so your address was not sent.'});
+</script>
 <script src="window.js"></script>
 <script src="print.js"></script>
 <script src="app.js"></script>
