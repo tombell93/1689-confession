@@ -52,7 +52,7 @@
 @media print{
  :root{color-scheme:light!important;--fs:12pt!important}
  html,body{background:#fff}body{font-size:12pt;overflow:visible}
- .skip,.top,footer,.bar,.tools,.panel,#sheet,.printer,.pager,.after .btn,.btn,.size{display:none!important}
+ .skip,.top,.news,footer,.bar,.tools,.panel,#sheet,.printer,.pager,.after .btn,.btn,.size{display:none!important}
  .band{padding:0 0 6mm;background:none!important}.in{max-width:none}
  .read{display:block}.para{margin-bottom:5mm}
  .chap,.chap p,.chap small,.chap .no,.hero,.hero p,.hero h1,.cap,.green,.green a,.green p,.fam,.fam a,.famc .a,.famc .wk{color:#15241f!important}
