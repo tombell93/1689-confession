@@ -187,12 +187,12 @@ footer{background:var(--wall2);color:var(--onwall2);padding:34px max(5vw,18px)}f
 @media(max-width:980px){.guide{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.with{width:100%}.with button{flex:1;padding-inline:6px}}
 
-/* newsletter sign-up in the footer */
-footer .news{border-top:1px solid #ffffff2e;margin-top:24px;padding-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:6px 48px;align-items:center}
-.news p{margin:0}.news b{display:block;color:#fff}.news .small{grid-column:2;font-size:16px}
-footer .news .ask{display:flex;margin:0;width:100%}
-.news input{flex:1;min-height:44px;padding:6px 14px;border:1px solid #8fb3a6;border-right:0;border-radius:6px 0 0 6px;background:transparent;color:#fff}.news input::placeholder{color:var(--onwall2);opacity:1}
-.news button{min-height:44px;padding:6px 18px;border:1px solid #8fb3a6;border-radius:0 6px 6px 0;background:transparent;color:#fff;font-weight:700}.news button:hover{background:#ffffff1f}
-footer .news :focus-visible{outline-color:#fff}
+/* newsletter sign-up, above the footer */
+.news{background:var(--tint);border-top:1px solid var(--line);padding:26px max(5vw,18px)}
+.news form{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:6px 48px;align-items:center}
+.news p{margin:0}.news b{display:block}.news .small{grid-column:2;font-size:16px;color:var(--mute)}
+.news .ask{display:flex;margin:0;width:100%}
+.news input{flex:1;min-height:44px;padding:6px 14px;border:1px solid var(--link);border-right:0;border-radius:6px 0 0 6px;background:var(--bg)}.news input::placeholder{color:var(--mute);opacity:1}
+.news button{min-height:44px;padding:6px 18px;border:1px solid var(--link);border-radius:0 6px 6px 0;background:transparent;color:var(--link);font-weight:700}.news button:hover{background:var(--hit)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:760px){footer .news{grid-template-columns:minmax(0,1fr);gap:12px}.news .small{grid-column:1}}
+@media(max-width:760px){.news form{grid-template-columns:minmax(0,1fr);gap:12px}.news .small{grid-column:1}}
