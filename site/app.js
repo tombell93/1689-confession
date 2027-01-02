@@ -69,9 +69,11 @@ const paraHTML = (c, i, extra = true) => {
   const id = `${c.n}.${i + 1}`, qs = qFor[id] ?? []; let l = 0;
   const t = c.paras[i].map(([s, refs], k) => refs.length
     ? `<span class="ph" role="button" tabindex="0" data-k="${id}.${k}"><sup aria-hidden="true">${String.fromCharCode(97 + l++)}</sup>${esc(s.trimEnd())}</span>${/\s$/.test(s) ? ' ' : ''}` : esc(s)).join('');
-  return `<article class="para" id="c${c.n}p${i + 1}"><a class="n" href="#c${c.n}p${i + 1}" aria-label="Chapter ${c.n}, paragraph ${i + 1}">${i + 1}</a><div><p class="t">${t}</p>${extra ? `<div class="tools"><button data-copy="${id}">Copy this paragraph</button></div>${qs.length ? `<div class="qs"><h4>From the Baptist Catechism</h4>${qs.slice(0, 3).map(q => `<details><summary>${esc(q.q)}</summary><p>${esc(q.a)} <a href="#q${q.n}">Question ${q.n}</a></p></details>`).join('')}${qs.length > 3 ? `<a class="lnk" style="display:inline-block" href="#q${qs[3].n}">${qs.length - 3} more in the Catechism</a>` : ''}</div>` : ''}` : ''}</div></article>`;
+  return `<article class="para" id="c${c.n}p${i + 1}"><a class="n" href="#c${c.n}p${i + 1}" aria-label="Chapter ${c.n}, paragraph ${i + 1}">${i + 1}</a><div><p class="t">${t}</p>${extra ? `<div class="tools">${qs.length ? `<button data-cat="${id}" aria-expanded="false" aria-controls="qs${id}">Catechism (${qs.length})</button>` : ''}<button data-copy="${id}">Copy<span class="vh"> paragraph ${i + 1}</span></button></div>${qs.length ? `<div class="qs" id="qs${id}" hidden>${qs.map(q => `<div><h4>${esc(q.q)}</h4><p>${esc(q.a)} <a href="#q${q.n}">Question ${q.n}</a></p></div>`).join('')}</div>` : ''}` : ''}</div></article>`;
 };
 const contents = (at = 'c') => { const d = new Set(store.get('read', [])); return `<div class="groups">${GROUPS.map(([g, a, b]) => `<section><h3>${g}</h3><ol>${conf.slice(a - 1, b).map(c => `<li><a href="#${at}${c.n}"><b>${c.n}</b><span>${esc(c.title)}</span>${at === 'c' && d.has(c.n) ? '<span class="tick">Read</span>' : ''}</a></li>`).join('')}</ol></section>`).join('')}</div>`; };
+// A quiet link that opens the browser's own list, to jump to another chapter or section.
+const jump = (text, label, list, at) => `<label class="jump"><span aria-hidden="true">${text}</span><select id="jump" aria-label="${label}">${list.map(([v, t]) => `<option value="${v}" ${v === at ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 const where = x => x[0] === 'Q' ? `<a href="#q${x.slice(1)}">Catechism, question ${x.slice(1)}</a>` : (([c, p]) => `<a href="#c${c}p${p}">${esc(conf[c - 1].title)}, ${c}.${p}</a>`)(x.split('.'));
 
 // The three ways of using a chapter guide: name, who it is for, and how to use it.
@@ -82,6 +84,7 @@ const WITH = {
 };
 
 /* ---- Views ---- */
+let hidden = false; // whether the catechism answers are hidden, kept from one section to the next
 const V = {
   home() {
     const at = store.get('at', 0), c = conf[13], cc = conf[at - 1];
@@ -95,8 +98,7 @@ const V = {
       <blockquote>The supreme judge, by which all controversies of religion are to be determined … can be no other but the Holy Scripture delivered by the Spirit …<cite><a href="#c1p10">The Confession, 1.10</a></cite></blockquote></div></section>
       <section class="band try"><div class="in"><h2>Tap a phrase to see where it comes from</h2><p class="lead" style="margin:0 0 26px">Each small red letter marks a phrase with Scripture behind it. This is from chapter 14, Of Saving Faith.</p>
       <div class="read"><div>${paraHTML(c, 2, false)}<a class="btn" href="#c14">Read the whole chapter</a></div><aside class="panel" style="background:var(--card);position:static;max-height:480px" aria-label="Scripture"></aside></div></div></section>
-      <section class="band"><div class="in"><h2>The chapters</h2>${contents()}</div></section>
-      <section class="band green"><div class="in ways"><div><h3><a href="#catechism">Learn it by heart</a></h3><p>The Baptist Catechism teaches the same faith in short questions and answers. Hide the answers and test yourself.</p></div><div><h3><a href="#families">Teach it at home</a></h3><p>Twenty-six simple questions, one for each week of half a year, each with a verse to learn together.</p></div><div><h3><a href="#together">Read it together</a></h3><p>A guide to every chapter for small groups, one to one and families: a passage, three questions and a prayer.</p></div><div><h3><a href="#scripture">Start from the Bible</a></h3><p>Choose a book of the Bible and see every place where the Confession and Catechism rest on it.</p></div><div><h3><a href="#print">Put the screen away</a></h3><p>Print a chapter, a set of catechism cards or a family sheet, and gather round an open Bible.</p></div></div></section>`;
+      <section class="band green next"><div class="in"><h2>Where to go next</h2><div class="row"><a class="btn main" href="#chapters">All 32 chapters</a><a class="btn" href="#catechism">The Catechism</a><a class="btn" href="#together">Read together</a></div></div></section>`;
     const cap = $('#cap'), base = cap.textContent, on = e => { const a = e.target.closest('[data-t]'); cap.textContent = a ? `${a.dataset.t}. ${conf[a.dataset.t - 1].title}` : base; };
     $('.win').addEventListener('pointerover', on); $('.win').addEventListener('focusin', on); $('.win').addEventListener('pointerleave', () => cap.textContent = base);
     if (innerWidth > 980) showProof('14.3.' + c.paras[2].findIndex(s => s[1].length));
@@ -105,9 +107,9 @@ const V = {
   chapter(n, p) {
     const c = conf[n - 1], prev = conf[n - 2], next = conf[n], done = new Set(store.get('read', []));
     store.set('at', n);
-    main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><span class="skip">Chapter ${n}: </span>${esc(c.title)}</h1><p>${esc(c.sum)}</p><small>This short summary is a modern introduction, not part of the Confession.</small></div></div></section>
-      <div class="bar"><div class="in"><label class="row">Chapter <select id="jump">${conf.map(x => `<option value="${x.n}" ${x.n === n ? 'selected' : ''}>${x.n}. ${esc(x.title)}</option>`).join('')}</select></label><a class="btn" style="margin-left:auto" href="#print-chapter-${n}">Print</a><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div></div></div>
-      <section class="band"><div class="in read"><div><aside class="weigh" aria-label="How to read this chapter"><p>${DIFFER[n] ? `<b>Christians differ here</b> on ${DIFFER[n]}. Weigh the chapter by Scripture, and hold your view with love for those who see it otherwise.` : 'The Confession has authority only as far as Scripture supports it. Weigh each phrase by the passages behind it.'} <a href="#reading">How to read the Confession</a></p></aside>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
+    main.innerHTML = `<section class="band chap"><div class="in"><h1 tabindex="-1"><small>Chapter ${n} of 32</small> ${esc(c.title)}</h1><p>${esc(c.sum)}</p><p class="label">Modern summary, not part of the Confession</p></div></section>
+      <div class="bar"><div class="in">${jump('All chapters', 'Go to chapter', conf.map(x => [x.n, `${x.n}. ${x.title}`]), n)}<details class="opts"><summary><b aria-hidden="true">Aa</b> Text and print</summary><div><div class="row size" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text"><span style="font-size:15px">A</span></button><button data-size="1" aria-label="Larger text"><span style="font-size:24px">A</span></button></div><a class="btn" href="#print-chapter-${n}">Print</a></div></details></div></div>
+      <section class="band text"><div class="in read"><div><aside class="weigh" aria-label="How to read this chapter"><p>${DIFFER[n] ? `<b>Christians differ here</b> on ${DIFFER[n]}. Weigh it by Scripture, and hold your view with love.` : 'The Confession has authority only as far as Scripture supports it.'} <a href="#reading">How to read the Confession</a></p></aside>${c.paras.map((_, i) => paraHTML(c, i)).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
       <section class="band after"><div class="in"><div><h2>To ponder and pray over</h2><p class="ask" style="margin-top:14px">${esc(c.ask)}</p><button class="btn ${done.has(n) ? '' : 'main'}" id="done">${done.has(n) ? 'Marked as read. Undo' : 'Mark this chapter as read'}</button><h2 style="margin-top:34px">Read it together</h2><p style="margin:10px 0 14px">A passage, three questions and a prayer for this chapter, for a small group, one to one, or a family.</p><a class="btn" href="#g${n}">Open the guide</a></div>
       ${c.words.length ? `<div><h2>Old words in this chapter</h2><dl>${c.words.map(([w, m]) => `<dt>${esc(w)}</dt><dd>${esc(m)}</dd>`).join('')}</dl></div>` : ''}</div></section>
       <nav class="band" aria-label="Chapters"><div class="in pager">${prev ? `<a href="#c${n - 1}">${n - 1}. ${esc(prev.title)}</a>` : ''}${next ? `<a href="#c${n + 1}">${n + 1}. ${esc(next.title)}</a>` : '<a href="#chapters">Back to all chapters</a>'}</div></nav>`;
@@ -118,11 +120,12 @@ const V = {
     return p && $(`#c${n}p${p}`);
   },
   together() {
-    main.innerHTML = `<section class="band"><div class="in"><h1 tabindex="-1">Read it together</h1><p class="lead">A short guide to every chapter, for small groups, for two people meeting one to one, and for families at home. Each has a Bible passage to read, three questions and a prayer.</p><p class="lead">Choose a chapter, print its guide if you like, and then put the screen away and open your Bibles.</p>${contents('g')}</div></section>`;
+    const wk = store.get('week', 0);
+    main.innerHTML = `<section class="band"><div class="in"><h1 tabindex="-1">Read together</h1><div class="pair"><div><h2>A guide to every chapter</h2><p>For small groups, for two people meeting one to one, and for families. Each has a Bible passage, three questions and a prayer.</p><a class="btn main" href="#g1">Open the first guide</a></div><div><h2>26 weeks for families</h2><p>One simple question from the Baptist Catechism each week, with a verse to learn together at home.</p><a class="btn main" href="#families">${wk ? `Continue with week ${Math.min(wk + 1, fam.length)}` : 'Start with week 1'}</a></div></div><h2>Choose a chapter guide</h2>${contents('g')}</div></section>`;
   },
   guide(n) {
     const c = conf[n - 1], g = guides[n - 1], prev = conf[n - 2], next = conf[n];
-    main.innerHTML = `<section class="band chap"><div class="in"><div class="no" aria-hidden="true">${n}</div><div><h1 tabindex="-1"><small>Guide to chapter ${n}</small> ${esc(c.title)}</h1><p>${esc(c.sum)}</p><p class="more"><a href="#c${n}">Read chapter ${n}</a> <a href="#together">All guides</a></p></div></div></section>
+    main.innerHTML = `<section class="band chap"><div class="in"><div><h1 tabindex="-1"><small>Guide to chapter ${n}</small> ${esc(c.title)}</h1><p>${esc(c.sum)}</p><p class="more"><a href="#c${n}">Read chapter ${n}</a> <a href="#together">All guides</a></p></div></div></section>
       <div class="bar"><div class="in"><div class="row with" role="group" aria-label="Who is this guide for?">${Object.entries(WITH).map(([k, [t]]) => `<button data-with="${k}">${t}</button>`).join('')}</div><button class="btn" id="printguide">Print this guide</button></div></div>
       <section class="band"><div class="in guide" id="guide"></div></section>
       <nav class="band" aria-label="Guides"><div class="in pager">${prev ? `<a href="#g${n - 1}">${n - 1}. ${esc(prev.title)}</a>` : ''}${next ? `<a href="#g${n + 1}">${n + 1}. ${esc(next.title)}</a>` : '<a href="#together">Back to all guides</a>'}</div></nav>`;
@@ -153,11 +156,26 @@ const V = {
     $('#printguide').addEventListener('click', () => print());
     draw();
   },
-  catechism(q) {
-    main.innerHTML = `<section class="band head"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p><button class="btn" id="hide" aria-pressed="false">Hide the answers and test yourself</button> <a class="btn" href="#print-cards">Print as cards</a></div></section>
-      <section class="band"><div class="in read"><div id="cat">${CATG.map(([g, a, b]) => `<h2 class="sect">${g}</h2>${cat.filter(c => c.n >= a && c.n <= b).map(c => `<article class="qa" id="q${c.n}"><b>${c.n}</b><div><h3>${esc(c.q)}</h3><p class="a">${esc(c.a)}</p>${c.r.length ? `<div class="refs">${c.r.map((r, i) => `<button data-k="Q${c.n}.${i}">${esc(r[0])}</button>`).join('')}</div>` : ''}<div class="refs mute">Confession: ${c.c.map(x => `<a href="#c${x.replace('.', 'p')}" aria-label="Confession ${x}">${x}</a>`).join(' ')}</div></div></article>`).join('')}`).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>`;
-    $('#hide').addEventListener('click', e => { const h = $('#cat').classList.toggle('hide'); e.target.setAttribute('aria-pressed', h); e.target.textContent = h ? 'Show all the answers' : 'Hide the answers and test yourself'; $$('.a.show').forEach(x => x.classList.remove('show')); $$('#cat .a').forEach(x => { if (h) { x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Show the answer'); } else { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-label'); } }); });
-    if (innerWidth > 980) showProof(byQ[q]?.r.length ? `Q${q}.0` : 'Q1.0');
+  catechism() {
+    main.innerHTML = `<section class="band"><div class="in"><h1 tabindex="-1">The Baptist Catechism</h1><p class="lead">First published by the same London churches in the years after the Confession, and often called Keach’s Catechism. It is given here in lightly modernised English.</p><p class="lead">Like the Confession, it is a human summary, to be tested by Scripture. Christians differ on some of its answers, such as those on baptism and the Lord’s Day. <a href="#reading">How to read it</a></p>
+      <div class="groups flat"><ol>${CATG.map(([g, a, b], i) => `<li><a href="#k${i + 1}"><b>${i + 1}</b><span>${g}</span><span class="range">${a} to ${b}</span></a></li>`).join('')}</ol></div>
+      <div class="row" style="margin-top:28px"><a class="btn main" href="#k1">Begin with question 1</a><a class="btn" href="#print-cards">Print as cards</a></div></div></section>`;
+  },
+  questions(s, q) {
+    const [g, a, b] = CATG[s - 1], prev = CATG[s - 2], next = CATG[s], list = cat.filter(c => c.n >= a && c.n <= b);
+    main.innerHTML = `<section class="band chap"><div class="in"><h1 tabindex="-1"><small>Baptist Catechism, questions ${a} to ${b}</small> ${g}</h1><p class="label">A human summary, to be tested by Scripture. Christians differ on some of its answers. <a href="#reading">How to read it</a></p></div></section>
+      <div class="bar"><div class="in">${jump('All sections', 'Go to section', CATG.map(([t, x, y], i) => [i + 1, `${t} (${x} to ${y})`]), s)}<button class="lnk" id="hide"></button></div></div>
+      <section class="band text"><div class="in read"><div id="cat">${list.map(c => `<article class="qa" id="q${c.n}"><b>${c.n}</b><div><h2>${esc(c.q)}</h2><p class="a">${esc(c.a)}</p>${c.r.length ? `<div class="refs">${c.r.map((r, i) => `<button data-k="Q${c.n}.${i}">${esc(r[0])}</button>`).join('')}</div>` : ''}<div class="refs mute">Confession: ${c.c.map(x => `<a href="#c${x.replace('.', 'p')}" aria-label="Confession ${x}">${x}</a>`).join(' ')}</div></div></article>`).join('')}</div><aside class="panel" aria-label="Scripture"></aside></div></section>
+      <nav class="band" aria-label="Sections"><div class="in pager">${prev ? `<a href="#k${s - 1}">${prev[0]}</a>` : ''}${next ? `<a href="#k${s + 1}">${next[0]}</a>` : '<a href="#catechism">Back to all sections</a>'}</div></nav>`;
+    $('#jump').addEventListener('change', e => location.hash = 'k' + e.target.value);
+    const draw = () => {
+      $('#cat').classList.toggle('hide', hidden); $('#hide').textContent = hidden ? 'Show the answers' : 'Hide answers to test yourself';
+      $$('.a.show').forEach(x => x.classList.remove('show'));
+      $$('#cat .a').forEach(x => { if (hidden) { x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Show the answer'); } else ['tabindex', 'role', 'aria-label'].forEach(k => x.removeAttribute(k)); });
+    };
+    $('#hide').addEventListener('click', () => { hidden = !hidden; draw(); }); draw();
+    const first = byQ[q]?.r.length ? byQ[q] : list.find(c => c.r.length);
+    if (innerWidth > 980 && first) showProof(`Q${first.n}.0`);
     return q && $('#q' + q);
   },
   families() {
@@ -251,24 +269,28 @@ function route(first) {
   if (h === 'main') return;
   if ((m = h.match(/^c(\d+)(?:p(\d+))?$/)) && conf[m[1] - 1]) { name = 'chapter'; args = [+m[1], +m[2] || 0]; }
   else if ((m = h.match(/^g(\d+)$/)) && conf[m[1] - 1]) { name = 'guide'; args = [+m[1]]; }
-  else if ((m = h.match(/^q(\d+)$/))) { name = 'catechism'; args = [+m[1]]; }
+  else if ((m = h.match(/^k(\d+)$/)) && CATG[m[1] - 1]) { name = 'questions'; args = [+m[1], 0]; }
+  else if ((m = h.match(/^q(\d+)$/)) && CATG.some(g => m[1] >= g[1] && m[1] <= g[2])) { name = 'questions'; args = [CATG.findIndex(g => m[1] <= g[2]) + 1, +m[1]]; }
   else if ((m = h.match(/^s-(\w+)$/))) { name = 'scripture'; args = [m[1]]; }
   else if ((m = h.match(/^print(?:-([a-z]+))?(?:-(\w+))?$/))) { name = 'print'; args = [m[1], m[2]]; }
   else if (h === 'reading') { name = 'about'; args = [1]; }
-  else if (h in V && h !== 'chapter' && h !== 'guide') name = h;
-  const key = name === 'chapter' ? 'c' + args[0] : name === 'scripture' || name === 'guide' ? h : name;
+  else if (h in V && !/^(chapter|guide|questions)$/.test(h)) name = h;
+  const key = name === 'chapter' ? 'c' + args[0] : name === 'questions' ? 'k' + args[0] : name === 'scripture' || name === 'guide' ? h : name;
   closeSheet(); let el;
-  if (key === shown && (name === 'chapter' || name === 'catechism' || name === 'about')) el = args.at(-1) ? $('#' + h) : null;
+  if (key === shown && (name === 'chapter' || name === 'questions' || name === 'about')) el = args.at(-1) ? $('#' + h) : null;
   else { el = V[name](...args); shown = key; }
-  $$('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === (/^(chapter|guide|together)$/.test(name) ? 'chapters' : name)));
-  $('.top nav [aria-current]')?.setAttribute('aria-current', 'page');
-  if (name !== 'print') document.title = name === 'guide' ? `Guide to chapter ${args[0]}, ${conf[args[0] - 1].title}` : name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : `${$('h1', main).textContent}, The 1689 Confession`;
+  const at = h === 'reading' ? h : { chapter: 'chapters', questions: 'catechism', guide: 'together', families: 'together' }[name] ?? name;
+  $$('.top nav a').forEach(a => a.dataset.v === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#menu').open = false;
+  if (name !== 'print') document.title = name === 'guide' ? `Guide to chapter ${args[0]}, ${conf[args[0] - 1].title}` : name === 'chapter' ? `${args[0]}. ${conf[args[0] - 1].title}` : name === 'home' ? 'The 1689 Confession' : name === 'questions' ? `${CATG[args[0] - 1][0]}, The Baptist Catechism` : `${$('h1', main).textContent}, The 1689 Confession`;
   if (el) { el.scrollIntoView(); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 2500); }
   else { scrollTo(0, 0); if (!first) $('h1', main)?.focus({ preventScroll: true }); }
 }
 const setSize = d => { const n = Math.max(17, Math.min(28, store.get('size', 20) + d)); store.set('size', n); document.documentElement.style.setProperty('--fs', n + 'px'); };
 document.addEventListener('click', async e => {
   const t = e.target, el = s => t.closest(s); let x;
+  $$('.menu[open],.opts[open]').forEach(d => { if (!d.contains(t)) d.open = false; });
+  if (el('.menu a')) $('#menu').open = false;
   if ((x = el('#skip'))) { e.preventDefault(); main.focus(); }
   else if ((x = el('[data-k]'))) { if (!String(getSelection())) showProof(x.dataset.k); }
   else if ((x = el('[data-ctx]'))) { const solo = 'solo' in x.dataset; if (solo) { last = null; if (innerWidth > 980) return openSolo(x.dataset.ctx); } showContext(x.dataset.ctx, x.closest('.panel') || sheet); }
@@ -276,17 +298,19 @@ document.addEventListener('click', async e => {
   else if (el('[data-close]')) closeSolo();
   else if ((x = el('[data-size]'))) setSize(+x.dataset.size * 2);
   else if ((x = el('.hide .a'))) x.classList.toggle('show');
+  else if ((x = el('[data-cat]'))) { const d = x.closest('.para').querySelector('.qs'); d.hidden = !d.hidden; x.setAttribute('aria-expanded', !d.hidden); }
   else if ((x = el('[data-copy]'))) {
-    const [c, p] = x.dataset.copy.split('.'), was = 'Copy this paragraph';
+    const [c, p] = x.dataset.copy.split('.'), was = x.innerHTML;
+    if (x.dataset.busy) return; x.dataset.busy = 1;
     try { await navigator.clipboard.writeText(`${plain(conf[c - 1].paras[p - 1])}\n\nThe Second London Baptist Confession (1689), ${c}.${p}`); x.textContent = 'Copied'; } catch { x.textContent = 'Could not copy'; }
-    setTimeout(() => x.textContent = was, 1800);
+    setTimeout(() => { x.innerHTML = was; delete x.dataset.busy; }, 1800);
   }
 });
 // On wide screens the Scripture index has no side panel, so its chapters open in the sheet as a side drawer.
-function openSolo(s) { sheet.style.cssText = 'display:block;position:fixed;top:84px;right:20px;width:420px;max-height:calc(100vh - 110px);z-index:8;box-shadow:0 8px 40px #0006;background:var(--card)'; showContext(s, sheet); }
+function openSolo(s) { sheet.style.cssText = 'display:block;position:fixed;top:76px;right:20px;width:420px;max-height:calc(100vh - 110px);z-index:8;box-shadow:0 8px 40px #0006;background:var(--card)'; showContext(s, sheet); }
 function closeSolo() { sheet.style.cssText = ''; closeSheet(); }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !sheet.hidden) closeSolo();
+  if (e.key === 'Escape') { const d = $('.menu[open],.opts[open]'); if (d) { d.open = false; $('summary', d).focus(); } else if (!sheet.hidden) closeSolo(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ph,.hide .a')) { e.preventDefault(); e.target.click(); }
 });
 setSize(0);

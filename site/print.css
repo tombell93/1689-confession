@@ -1,7 +1,7 @@
 /* The print page, its paper previews, and how every page of the site prints. */
 .tabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin:22px 0;border-bottom:1px solid var(--line)}
 .tabs a{padding:10px 0;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a:hover{border-color:var(--line)}.tabs a[aria-current]{border-color:var(--red);font-weight:700}
+.tabs a:hover{border-color:var(--line)}.tabs a[aria-current]{border-color:var(--link);font-weight:700}
 .printer{padding-bottom:26px}.printer .row{gap:14px 24px}.printer select{width:360px}
 .opt{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.opt input{width:20px;height:20px;accent-color:var(--link)}
 .tip{color:var(--mute);margin:14px 0 0}.tip:empty{display:none}
@@ -55,7 +55,7 @@
  .skip,.top,.news,footer,.bar,.tools,.panel,#sheet,.printer,.pager,.after .btn,.btn,.size{display:none!important}
  .band{padding:0 0 6mm;background:none!important}.in{max-width:none}
  .read{display:block}.para{margin-bottom:5mm}
- .chap,.chap p,.chap small,.chap .no,.hero,.hero p,.hero h1,.cap,.green,.green a,.green p,.fam,.fam a,.famc .a,.famc .wk{color:#15241f!important}
+ .chap,.chap p,.chap small,.hero,.hero p,.hero h1,.cap,.green,.green a,.green p,.fam,.fam a,.famc .a,.famc .wk{color:#15241f!important}
  .weigh,.after{background:none}.weigh{padding:0;margin-bottom:6mm}
  h1,h2,h3{break-after:avoid}.qa,.cit{break-inside:avoid}
  .sheets{padding:0}#sheets{zoom:1!important}
@@ -73,8 +73,8 @@
 @media print{
  .guide,.guide a,.guide h2,.guide small,.guide .for,.guide .made{color:#15241f!important}.guide a{text-decoration:none}
  body:has(.guide) :is(.more,.pass:not([open]),.pass summary){display:none}
- body:has(.guide) .chap{border-bottom:.25mm solid #8fa399;margin-bottom:4mm;padding-bottom:4mm}body:has(.guide) .chap .in{grid-template-columns:auto minmax(0,1fr)}
- body:has(.guide) .chap .no{font-size:44pt;padding:0}body:has(.guide) .chap h1{font-size:24pt}body:has(.guide) .chap h1 small{font-size:11pt;color:#b0203a;margin:0 0 1mm}body:has(.guide) .chap p{font-size:11pt;margin-top:2mm}
+ body:has(.guide) .chap{border-bottom:.25mm solid #8fa399;margin-bottom:4mm;padding-bottom:4mm}
+ body:has(.guide) .chap h1{font-size:24pt}body:has(.guide) .chap h1 small{font-size:11pt;color:#b0203a;margin:0 0 1mm}body:has(.guide) .chap p{font-size:11pt;margin-top:2mm}
  .guide{display:block}.guide h2{font-size:17pt;margin:4mm 0 1.5mm}.guide .for{font-size:11pt}.guide .ref{font-size:15pt;margin:0}
  .guide .pass p{font-size:12pt;line-height:1.45}.talk p,.prayer{font-size:12.5pt;line-height:1.35}.talk li{padding-bottom:3mm;break-inside:avoid}.talk small{font-size:10pt}
  .guide aside{background:none;border-top:.25mm solid #8fa399;border-radius:0;padding:3mm 0 0;margin-top:4mm;font-size:9.5pt;line-height:1.35;break-inside:avoid}.guide aside h3{font-size:12pt;margin-top:2.5mm}.guide .made{font-size:8.5pt;margin-top:3mm!important}
